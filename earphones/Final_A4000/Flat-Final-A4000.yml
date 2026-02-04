@@ -1,0 +1,159 @@
+description: 'Final-A4000-L-calib-flat.wav: A4000 => flat response
+
+  delta JM-1 - Tilt+0.8 - minimum phase 48000 Hz.wav: delta JM-1 with tilt +0.8dB,
+  use as target'
+devices:
+  adjust_period: null
+  capture:
+    channels: 2
+    extra_samples: null
+    format: S32LE
+    labels: null
+    read_bytes: null
+    skip_bytes: null
+    type: Stdin
+  capture_samplerate: null
+  chunksize: 4096
+  enable_rate_adjust: null
+  multithreaded: null
+  playback:
+    channels: 2
+    device: plughw:1,0
+    format: S32LE
+    type: Alsa
+  queuelimit: 1
+  rate_measure_interval: null
+  samplerate: 44100
+  silence_threshold: null
+  silence_timeout: null
+  stop_on_rate_change: null
+  target_level: null
+  volume_limit: null
+  volume_ramp_time: 150
+  worker_threads: null
+filters:
+  eq1:
+    description: null
+    parameters:
+      freq_max: 20000
+      freq_min: 20
+      gains:
+      - -7.7
+      - -8
+      - -8.6
+      - -10
+      - -10
+      - 0
+      - -2.1
+      - -5
+      type: GraphicEqualizer
+    type: BiquadCombo
+  gain_ir:
+    description: null
+    parameters:
+      gain: 8
+      inverted: false
+      mute: false
+      scale: dB
+    type: Gain
+  gain_target:
+    description: null
+    parameters:
+      gain: 5
+      inverted: false
+      mute: false
+      scale: dB
+    type: Gain
+  ir_lr:
+    description: null
+    parameters:
+      channel: 0
+      filename: ../coeffs/Final-A4000-L-calib-flat.wav
+      type: Wav
+    type: Conv
+  ir_target:
+    description: null
+    parameters:
+      channel: 0
+      filename: ../coeffs/delta JM-1 - Tilt+0.8 - minimum phase 48000 Hz.wav
+      type: Wav
+    type: Conv
+  lowshelf:
+    description: null
+    parameters:
+      freq: 120
+      gain: 3
+      slope: 4
+      type: Lowshelf
+    type: Biquad
+  mastergain:
+    description: null
+    parameters:
+      gain: -3
+      inverted: null
+      mute: null
+      scale: null
+    type: Gain
+mixers:
+  stereo:
+    channels:
+      in: 2
+      out: 2
+    description: null
+    labels: null
+    mapping:
+    - dest: 0
+      mute: false
+      sources:
+      - channel: 0
+        gain: 0
+        inverted: false
+        mute: false
+        scale: dB
+    - dest: 1
+      mute: false
+      sources:
+      - channel: 1
+        gain: 0
+        inverted: false
+        mute: false
+        scale: dB
+pipeline:
+- bypassed: null
+  description: null
+  name: stereo
+  type: Mixer
+- bypassed: true
+  channels: null
+  description: EQ
+  names:
+  - eq1
+  type: Filter
+- bypassed: null
+  channels: null
+  description: IR
+  names:
+  - ir_lr
+  - gain_ir
+  type: Filter
+- bypassed: null
+  channels: null
+  description: TargetIR
+  names:
+  - ir_target
+  - gain_target
+  type: Filter
+- bypassed: true
+  channels: null
+  description: LowShelf
+  names:
+  - lowshelf
+  type: Filter
+- bypassed: null
+  channels: null
+  description: Gain
+  names:
+  - mastergain
+  type: Filter
+processors: null
+title: Final A4000 - Calibrated
